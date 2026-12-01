@@ -1,0 +1,11 @@
+{
+  "id": "travel-request",
+  "keywords": ["travel", "trip"],
+  "entity": "TravelRequests",
+  "item": "TravelRequest",
+  "title_field": "traveler",
+  "approve_action": "approveTrip",
+  "reject_action": "rejectTrip",
+  "threshold": 3000,
+  "flaw": "no_reject_test"
+}

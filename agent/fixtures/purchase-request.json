@@ -1,0 +1,11 @@
+{
+  "id": "purchase-request",
+  "keywords": ["purchase request", "requisition"],
+  "entity": "PurchaseRequests",
+  "item": "PurchaseRequest",
+  "title_field": "requester",
+  "approve_action": "approveRequest",
+  "reject_action": "rejectRequest",
+  "threshold": 5000,
+  "flaw": null
+}

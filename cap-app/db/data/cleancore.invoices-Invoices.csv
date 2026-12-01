@@ -1,0 +1,6 @@
+ID,supplier_ID,description,amount,currency,status
+INV-001,S-001,Office chairs,1200.00,EUR,OPEN
+INV-002,S-002,Consulting hours,450.00,EUR,OPEN
+INV-003,S-003,Server hardware,15800.00,EUR,OPEN
+INV-004,S-001,Printer paper,300.00,EUR,OPEN
+INV-005,S-002,Software licence,9800.00,EUR,APPROVED

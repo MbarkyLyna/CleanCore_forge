@@ -1,0 +1,15 @@
+{
+  "global": {
+    "files": "/src/**/*.*"
+  },
+  "dependencies": [],
+  "syntax": {
+    "version": "Cloud",
+    "errorNamespace": "^(Z|Y|LCL_|TY_|LIF_|LTCL_)"
+  },
+  "rules": {
+    "parser_error": true,
+    "empty_statement": true,
+    "line_length": { "length": 120 }
+  }
+}

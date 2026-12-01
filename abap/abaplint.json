@@ -1,0 +1,22 @@
+{
+  "global": {
+    "files": "/src/**/*.*"
+  },
+  "dependencies": [],
+  "syntax": {
+    "version": "v755",
+    "errorNamespace": "^(Z|Y|LCL_|TY_|LIF_|LTCL_)"
+  },
+  "rules": {
+    "parser_error": true,
+    "check_syntax": true,
+    "unknown_types": true,
+    "unused_variables": true,
+    "unused_types": true,
+    "empty_statement": true,
+    "no_public_attributes": true,
+    "begin_end_names": true,
+    "line_length": { "length": 120 },
+    "method_length": { "statements": 30 }
+  }
+}

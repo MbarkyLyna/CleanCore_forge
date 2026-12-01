@@ -1,0 +1,11 @@
+{
+  "id": "expense-claim",
+  "keywords": ["expense", "reimbursement"],
+  "entity": "ExpenseClaims",
+  "item": "ExpenseClaim",
+  "title_field": "employee",
+  "approve_action": "approveClaim",
+  "reject_action": "rejectClaim",
+  "threshold": 2000,
+  "flaw": "missing_auth"
+}

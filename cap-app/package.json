@@ -1,0 +1,36 @@
+{
+  "name": "cleancore-invoice-approval",
+  "version": "0.1.0",
+  "description": "Side-by-side extension: supplier invoice approval (SAP CAP, Node.js, SQLite)",
+  "author": "Lyna Mbarky <lyna.mbarky.ai@gmail.com>",
+  "license": "MIT",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch",
+    "test": "jest"
+  },
+  "dependencies": {
+    "@sap/cds": "^9.0.0",
+    "@cap-js/sqlite": "^2.0.0"
+  },
+  "devDependencies": {
+    "@sap/cds-dk": "^9.0.0",
+    "jest": "29.7.0"
+  },
+  "jest": { "testEnvironment": "node" },
+  "cds": {
+    "requires": {
+      "db": { "kind": "sqlite", "credentials": { "url": ":memory:" } },
+      "auth": {
+        "kind": "mocked",
+        "users": {
+          "alice": { "roles": ["approver"] },
+          "bob": { "roles": [] },
+          "carol": { "roles": ["approver", "senior_approver"] }
+        }
+      }
+    }
+  }
+}

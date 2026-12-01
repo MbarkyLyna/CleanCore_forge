@@ -1,0 +1,12 @@
+{
+  "xsappname": "cleancore-invoice-approval",
+  "tenant-mode": "dedicated",
+  "scopes": [
+    { "name": "$XSAPPNAME.approver", "description": "Approve or reject invoices" },
+    { "name": "$XSAPPNAME.senior_approver", "description": "Approve invoices above the limit" }
+  ],
+  "role-templates": [
+    { "name": "approver", "scope-references": ["$XSAPPNAME.approver"] },
+    { "name": "senior_approver", "scope-references": ["$XSAPPNAME.approver", "$XSAPPNAME.senior_approver"] }
+  ]
+}

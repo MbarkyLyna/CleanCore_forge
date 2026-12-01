@@ -1,0 +1,15 @@
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.egg-info/
+*.duckdb
+*.duckdb.wal
+output/
+gen/
+db.sqlite
+.DS_Store
+*.zip
+generated/*
+!generated/.gitkeep

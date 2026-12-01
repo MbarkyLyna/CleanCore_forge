@@ -1,0 +1,20 @@
+[project]
+name = "cleancore-forge"
+version = "0.1.0"
+description = "Learning project: LLM agent for SAP CAP/ABAP code, Clean Core checker, local analytics layer"
+authors = [{ name = "Lyna Mbarky", email = "lyna.mbarky.ai@gmail.com" }]
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["PyYAML==6.0.2"]
+
+[project.scripts]
+cleancore-check = "cleancore_check.cli:main"
+cleancore-agent = "cleancore_agent.cli:main"
+
+[tool.setuptools]
+packages = ["cleancore_check", "cleancore_agent"]
+package-dir = { cleancore_check = "checker/cleancore_check", cleancore_agent = "agent/cleancore_agent" }
+
+[tool.pytest.ini_options]
+testpaths = ["checker/tests", "agent/tests", "analytics/tests"]
+pythonpath = ["checker", "agent", "."]

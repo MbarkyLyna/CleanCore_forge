@@ -1,0 +1,14 @@
+{
+  "name": "cleancore-forge-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dev tools shared by /abap and /agent: abaplint and the ABAP transpiler",
+  "author": "Lyna Mbarky <lyna.mbarky.ai@gmail.com>",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "devDependencies": {
+    "@abaplint/cli": "^2.113.0",
+    "@abaplint/runtime": "^2.10.0",
+    "@abaplint/transpiler-cli": "^2.10.0"
+  }
+}

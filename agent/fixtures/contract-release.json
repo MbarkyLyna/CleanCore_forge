@@ -1,0 +1,11 @@
+{
+  "id": "contract-release",
+  "keywords": ["contract"],
+  "entity": "Contracts",
+  "item": "Contract",
+  "title_field": "counterparty",
+  "approve_action": "releaseContract",
+  "reject_action": "blockContract",
+  "threshold": 50000,
+  "flaw": "hardcoded_url"
+}

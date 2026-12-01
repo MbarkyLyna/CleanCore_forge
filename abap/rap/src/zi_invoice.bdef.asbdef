@@ -1,0 +1,31 @@
+// BEHAVIOR DEFINITION = what the business object can do (CRUD, actions, validations).
+// "managed" = the RAP framework provides create/update/delete; we only add custom logic.
+managed implementation in class zbp_i_invoice unique;
+strict ( 2 );
+
+define behavior for ZI_Invoice alias Invoice
+persistent table zinvoice
+lock master
+authorization master ( instance )
+{
+  create;
+  update;
+  delete;
+
+  field ( readonly : update ) InvoiceId;
+  field ( readonly ) Status;
+
+  action approveInvoice result [1] $self;
+  action rejectInvoice result [1] $self;
+  validation checkAmount on save { field Amount; create; update; }
+
+  mapping for zinvoice
+  {
+    InvoiceId   = invoice_id;
+    SupplierId  = supplier_id;
+    Description = description;
+    Amount      = amount;
+    Currency    = currency;
+    Status      = status;
+  }
+}

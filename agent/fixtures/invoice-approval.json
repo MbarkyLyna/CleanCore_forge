@@ -1,0 +1,11 @@
+{
+  "id": "invoice-approval",
+  "keywords": ["invoice"],
+  "entity": "Invoices",
+  "item": "Invoice",
+  "title_field": "supplier",
+  "approve_action": "approveInvoice",
+  "reject_action": "rejectInvoice",
+  "threshold": 10000,
+  "flaw": null
+}

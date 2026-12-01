@@ -1,0 +1,21 @@
+# Teaching list of "released" core APIs an extension may consume.
+# Illustrative only: check api.sap.com for the real, current list. NOT official.
+released_apis:
+  - name: API_BUSINESS_PARTNER
+    kind: odata_v2
+    note: Suppliers / customers (business partner master data)
+  - name: API_SUPPLIERINVOICE_PROCESS_SRV
+    kind: odata_v2
+    note: Supplier invoices
+  - name: API_PURCHASEORDER_PROCESS_SRV
+    kind: odata_v2
+    note: Purchase orders
+  - name: API_PURCHASEREQ_PROCESS_SRV
+    kind: odata_v2
+    note: Purchase requisitions
+  - name: API_PRODUCT_SRV
+    kind: odata_v2
+    note: Product master data
+
+# Classic core tables that an extension must never read directly (rule R2, ABAP code).
+core_tables: [LFA1, LFB1, BKPF, BSEG, RBKP, RSEG, EKKO, EKPO, EBAN, MARA]
