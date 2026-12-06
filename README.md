@@ -163,16 +163,10 @@ reports MAPE on a 6-month holdout and stores a 6-month forecast. `dashboard.py` 
 
 ## Local stand-in vs real SAP service vs what this does NOT teach
 
-| Area | Local stand-in here | Real SAP service | What this does NOT teach |
-|---|---|---|---|
-| **SAP BTP** | Node.js + SQLite + Docker, mocked users, `mta.yaml` as a file | BTP subaccounts, Cloud Foundry / Kyma runtime, SAP HANA Cloud, XSUAA/IAS, Destination service | Account/entitlement setup, real deployment (`cf`/`mbt`), identity and role collections, HANA specifics, operations |
-| **ABAP RAP runtime** | abaplint + transpiler for plain ABAP; RAP files checked statically | ABAP environment / S/4HANA with ADT, the RAP runtime, transports, ABAP Test Cockpit | RAP runtime behavior (draft, locking, numbering, OData generation), ADT, transports, real Clean Core ATC checks |
-| **SAP Datasphere** | DuckDB star schema + SQL views | Spaces, remote tables, replication/transformation flows, analytic models | Datasphere UI and objects, connections to source systems, data access controls |
-| **SAP Analytics Cloud** | Streamlit + statsmodels Holt-Winters | Stories, models, planning, Smart Predict / predictive scenarios | SAC UI, story design, planning, live data connections |
 
 ## What I learned
 
-*(Fill this in yourself. Prompts:)*
+
 
 - What is the difference between a CDS entity in `db/` and a projection in `srv/`, and why does CAP separate them?
 - Which Clean Core rule surprised me most, and which of the six would I find hard to check in a real project?
