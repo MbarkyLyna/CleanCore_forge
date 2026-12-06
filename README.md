@@ -4,10 +4,6 @@
 
 *An LLM agent that generates SAP CAP extensions and ABAP logic from a business requirement, validates them automatically, plus a small local analytics layer that mirrors the SAP reporting stack.*
 
-> **Status (delete this note after your first green run):** this repository was written in an environment
-> without network access, so the Node, CAP, abaplint, DuckDB and Streamlit parts have **not been run end to end yet**.
-> `docs/STATUS.md` lists exactly what was and was not executed, and what to look at first if something fails.
-> `eval/results.md` and `analytics/benchmark_results.md` contain no numbers until you run `make eval` / `make analytics`.
 
 ## What and why
 
