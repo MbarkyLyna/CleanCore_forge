@@ -7,25 +7,30 @@ define behavior for ZI_Invoice alias Invoice
 persistent table zinvoice
 lock master
 authorization master ( instance )
+etag master LastChangedAt
 {
   create;
   update;
-  delete;
+  // no delete: invoices are never removed
 
   field ( readonly : update ) InvoiceId;
-  field ( readonly ) Status;
+  field ( readonly ) Status, DecisionReason, LastChangedBy, LastChangedAt;
 
   action approveInvoice result [1] $self;
-  action rejectInvoice result [1] $self;
-  validation checkAmount on save { field Amount; create; update; }
+  action rejectInvoice parameter ZA_Invoice_Reject result [1] $self;
+  validation checkAmount on save { field Amount, Currency; create; update; }
+  determination setOpen on modify { create; }
 
   mapping for zinvoice
   {
-    InvoiceId   = invoice_id;
-    SupplierId  = supplier_id;
-    Description = description;
-    Amount      = amount;
-    Currency    = currency;
-    Status      = status;
+    InvoiceId      = invoice_id;
+    SupplierId     = supplier_id;
+    Description    = description;
+    Amount         = amount;
+    Currency       = currency;
+    Status         = status;
+    DecisionReason = decision_reason;
+    LastChangedBy  = last_changed_by;
+    LastChangedAt  = last_changed_at;
   }
 }

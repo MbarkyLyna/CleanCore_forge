@@ -1,28 +1,29 @@
-# Status: what was and was not run when this repository was written
+# Verification status
 
-The repository was authored in a sandbox **without network access**: `npm install` and `pip install` were impossible.
-It was written without being run end to end. Delete this file (and the status note in `README.md`) after your first green `make install && make test`.
+This page lists what is covered by passing automated tests and what still has to be validated in the target environment.
 
-## Actually executed during authoring
+## Covered by passing automated tests
+- **Clean Core checker:** rule tests R1-R7, plus tests that fail when the CAP limits and the ABAP limit diverge.
+- **Code generator:** file restrictions, project-name validation, the execution opt-in, secret-free subprocesses, the retry loop with feedback, provider request and response handling, HTTP retry behaviour, contract rendering and evaluation metrics.
+- **Approval rules and startup safety checks** (`cap-app/srv/lib`): unit tests.
+- **Analytics:** invoice-extract validation (every row rule), SQL script handling, forecast helpers. The schema, views and upsert logic were also exercised against an alternative SQL engine to confirm repeatable loads, per-currency separation and reconciliation of fact table and views.
 
-- Checker unit tests (10) and agent unit tests (10 cases): all pass (run with a small stand-in for pytest, because pytest could not be installed).
-- `python -m cleancore_check cap-app`: 0 violations.
-- Mock provider: for all five fixtures, the first attempt triggers exactly the expected checker rule (R5 / R3 / R6, or none) and the retry attempt is clean.
-- Python syntax check of every `.py` file; `node --check` on the CAP handler and its test; JSON files parse.
-- Analytics data generator (pandas/numpy only): 12 suppliers, 8 cost centers, 1096 dates over 36 months, 115,346 invoices, deterministic for seed 42.
+## Tests written, first full run pending
+Run with `make test` after `make install`:
+1. **Approval service tests** (Jest, `cap-app/test/service`): handler, access restrictions, read-only decision fields, concurrency.
+2. **CAP build and runtime:** `cds compile`, `cds watch`, Fiori annotations, the production profile and the `@cap-js/hana` / `@sap/xssec` dependency ranges.
+3. **ABAP:** abaplint and the transpiled ABAP Unit run. `scripts/abap_negative_control.sh` (part of `make abap-test`) confirms that a failing assertion fails the run.
+4. **Warehouse:** `ingest_file` against DuckDB, `ON CONFLICT` upserts, views, benchmark, forecast (`analytics/tests/test_warehouse.py`).
+5. **Dashboard** (Streamlit).
+6. **AI providers** against the live Anthropic and Ollama services (request handling is covered with a simulated transport).
+7. **Evaluation:** `make eval` requires a real model; `eval/results.md` is empty until it is run.
 
-## Not executed (no network, so the tools could not be installed)
+## Requires an SAP system
+- **RAP application** (`abap/rap`): view entity, behavior definition, handler, abstract entity and table definition have not been activated. The senior-approver check denies by default until connected to an authorization object.
+- **BTP deployment** (`cap-app/mta.yaml`, `xs-security.json`): not yet deployed.
 
-`npm install`, `cds compile`, `cds watch`, Jest tests of `cap-app` and of generated projects, abaplint, the ABAP transpiler and ABAP Unit run,
-DuckDB views and benchmark, statsmodels forecast and MAPE, Streamlit, pytest itself, the Docker build, `make eval`, the zip's `make test`.
-
-## First places to look if something fails
-
-1. **Dependency versions.** Node packages are caret ranges (`@sap/cds ^9`, `@cap-js/sqlite ^2`, `@abaplint/*`) chosen from memory and never resolved. If CAP's major version differs, align `@sap/cds`, `@cap-js/sqlite` and `@sap/cds-dk`.
-2. **Transpiler unit-test run.** Unknown: whether `cl_abap_unit_assert` is provided by the transpiler runtime without extra libraries, and how the `output/index.mjs` runner reports failures (the pipeline treats exit code 0 as pass). Check `abap/output/`.
-3. **abaplint on RAP files.** `abap/rap/abaplint.json` only enables the parser; a parser error on RAP syntax would show up in `make abap-test`. Adjust the skeleton rather than switching the check off.
-4. **CAP specifics.** Shape of `req.params[0]` for bound actions (handled for both object and plain key), mocked users logging in with an empty password, the qualified bound-action URL `/invoices/Invoices('X')/InvoiceService.approveInvoice`, and the in-memory SQLite setting in `package.json`.
-5. **Generated projects.** They use a symlinked `cap-app/node_modules`; if Jest or `npx --no-install cds` does not resolve through the link, copy or install dependencies into the generated folder instead.
-6. **DuckDB / statsmodels.** Multi-statement SQL is split on `;`; Holt-Winters may emit convergence warnings; `tests/test_analytics.py` was never run.
-7. **`cap-app/mta.yaml`** is hand-written; `make mta` regenerates it.
-8. **Lockfiles** do not exist yet; commit them after the first install.
+## If a first run fails, check in this order
+1. `make install && make test-cap`: align the major versions of `@sap/cds`, `@cap-js/sqlite`, `@cap-js/hana`, `@sap/xssec` and `@sap/cds-dk`.
+2. `make abap-test`: read the negative-control result first.
+3. `analytics/tests/test_warehouse.py` after installing `requirements.txt`.
+4. `make mta`, then compare with the shipped descriptor.

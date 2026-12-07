@@ -7,7 +7,7 @@ from pathlib import Path
 from .rules import RULES, load_config, run_checks
 
 DEFAULT_CONFIG = Path(__file__).resolve().parents[2] / "config" / "released_apis.yaml"
-DISCLAIMER = "Simplified teaching rules - NOT official SAP checks."
+DISCLAIMER = "Simplified rules - NOT official SAP checks."
 
 
 def build_report(path, violations):

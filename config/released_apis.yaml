@@ -1,4 +1,4 @@
-# Teaching list of "released" core APIs an extension may consume.
+# Reference list of "released" core APIs an extension may consume.
 # Illustrative only: check api.sap.com for the real, current list. NOT official.
 released_apis:
   - name: API_BUSINESS_PARTNER

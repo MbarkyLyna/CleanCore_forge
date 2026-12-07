@@ -13,3 +13,7 @@ db.sqlite
 *.zip
 generated/*
 !generated/.gitkeep
+*.duckdb
+*.duckdb.wal
+analytics/demo/
+.env

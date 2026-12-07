@@ -5,31 +5,72 @@
   "author": "Lyna Mbarky <lyna.mbarky.ai@gmail.com>",
   "license": "MIT",
   "private": true,
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "cds-serve",
     "watch": "cds watch",
-    "test": "jest"
+    "test": "npm run test:unit && npm run test:service",
+    "test:unit": "node --test test/unit/*.test.js",
+    "test:service": "jest"
   },
   "dependencies": {
     "@sap/cds": "^9.0.0",
-    "@cap-js/sqlite": "^2.0.0"
+    "@cap-js/sqlite": "^2.0.0",
+    "@cap-js/hana": "^2.0.0",
+    "@sap/xssec": "^4.0.0"
   },
   "devDependencies": {
     "@sap/cds-dk": "^9.0.0",
     "jest": "29.7.0"
   },
-  "jest": { "testEnvironment": "node" },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "<rootDir>/test/service/**/*.test.js"
+    ]
+  },
   "cds": {
     "requires": {
-      "db": { "kind": "sqlite", "credentials": { "url": ":memory:" } },
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "url": ":memory:"
+        }
+      },
       "auth": {
         "kind": "mocked",
         "users": {
-          "alice": { "roles": ["approver"] },
-          "bob": { "roles": [] },
-          "carol": { "roles": ["approver", "senior_approver"] }
+          "alice": {
+            "roles": [
+              "approver"
+            ]
+          },
+          "bob": {
+            "roles": []
+          },
+          "carol": {
+            "roles": [
+              "approver",
+              "senior_approver"
+            ]
+          },
+          "dave": {
+            "roles": [
+              "integration"
+            ]
+          }
         }
+      },
+      "[production]": {
+        "db": "hana",
+        "auth": "xsuaa"
+      }
+    },
+    "approval": {
+      "limits": {
+        "EUR": 10000
       }
     }
   }

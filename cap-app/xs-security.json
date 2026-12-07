@@ -3,10 +3,12 @@
   "tenant-mode": "dedicated",
   "scopes": [
     { "name": "$XSAPPNAME.approver", "description": "Approve or reject invoices" },
-    { "name": "$XSAPPNAME.senior_approver", "description": "Approve invoices above the limit" }
+    { "name": "$XSAPPNAME.senior_approver", "description": "Approve invoices above the limit" },
+    { "name": "$XSAPPNAME.integration", "description": "Create and correct open invoices (system integration)" }
   ],
   "role-templates": [
     { "name": "approver", "scope-references": ["$XSAPPNAME.approver"] },
-    { "name": "senior_approver", "scope-references": ["$XSAPPNAME.approver", "$XSAPPNAME.senior_approver"] }
+    { "name": "senior_approver", "scope-references": ["$XSAPPNAME.approver", "$XSAPPNAME.senior_approver"] },
+    { "name": "integration", "scope-references": ["$XSAPPNAME.integration"] }
   ]
 }

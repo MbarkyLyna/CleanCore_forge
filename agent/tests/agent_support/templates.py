@@ -1,14 +1,14 @@
-"""What the MOCK provider 'writes'. Deterministic, offline, NOT a language model.
+"""TEST SUPPORT ONLY. Known-good and known-bad projects used to test the checker and the pipeline.
+This is not a provider and is not reachable from the CLI. Deterministic, NOT a language model.
 
-A fixture (agent/fixtures/*.json) names the business object; these templates turn it into
-the files an LLM would return. Some fixtures ship a deliberately flawed FIRST attempt
-("flaw") so the validation + retry loop has something real to catch. The mock ignores the
-feedback text and simply returns the clean version on the next attempt.
+A fixture (agent/tests/agent_support/fixtures/*.json) names the business object; these templates turn it into
+the files an LLM would return. Some fixtures describe a deliberately flawed FIRST attempt
+("flaw") so the validation + retry loop has something real to catch.
 """
 import json
 from pathlib import Path
 
-FIXTURES_DIR = Path(__file__).resolve().parents[1] / "fixtures"
+FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 
 
 def load_fixtures():

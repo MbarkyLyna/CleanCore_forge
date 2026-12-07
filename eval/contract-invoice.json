@@ -1,0 +1,1 @@
+{ "entity": "Invoices", "approve": "approveInvoice", "reject": "rejectInvoice", "threshold": 10000 }

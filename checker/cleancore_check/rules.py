@@ -1,4 +1,4 @@
-"""Simplified Clean Core teaching rules R1-R6.
+"""Simplified Clean Core rules R1-R7.
 
 These are SIMPLIFIED, EDUCATIONAL checks. They are NOT official SAP checks and say
 nothing about real Clean Core compliance (SAP's own tooling, e.g. ABAP Test Cockpit
@@ -15,7 +15,9 @@ import yaml
 
 SKIP_DIRS = {"node_modules", ".git", "gen", "output", "__pycache__", ".venv", "dist", "coverage"}
 SKIP_FILES = {"package-lock.json"}
-SCAN_EXT = {".js", ".mjs", ".ts", ".cds", ".json", ".yaml", ".yml", ".abap", ".xml", ".py"}
+SCAN_EXT = {".js", ".mjs", ".ts", ".cds", ".json", ".yaml", ".yml", ".abap", ".xml", ".py",
+            ".asddls", ".asbdef", ".asdcls", ".astabldef"}
+ABAP_LIKE = {".abap", ".asddls", ".asbdef", ".asdcls"}
 CODE_EXT = {".js", ".mjs", ".ts", ".cds"}
 
 
@@ -96,7 +98,7 @@ def r2_released_apis_only(root, files, cfg):
             for name in API_RE.findall(line):
                 if name not in allowed:
                     out.append(Violation("R2", rel(root, f), n, f"{name} is not listed in released_apis.yaml"))
-            if f.suffix == ".abap":
+            if f.suffix in ABAP_LIKE and not line.lstrip().startswith(("*", '"', "//")):
                 for t in TABLE_RE.findall(line):
                     if t.upper() in tables:
                         out.append(Violation("R2", rel(root, f), n, f"direct read of core table {t.upper()}"))
@@ -296,10 +298,22 @@ def r5_authorization(root, files, cfg):
 
 
 # --------------------------------------------------------------------------- R6
+BLOCK_COMMENT_RE = re.compile(r"/\*.*?\*/", re.S)
+LINE_COMMENT_RE = re.compile(r"(?m)(?<![:'\"`])//[^\n]*")
+TEST_TITLE_RE = re.compile(r"\b(?:test|it|describe)(?:\.\w+)?\s*\(\s*(['\"`])(?:\\.|(?!\1).)*\1", re.S)
+
+
+def test_code_without_noise(text):
+    """Test source with comments and test/describe titles removed: what is left is code that can call an action."""
+    text = BLOCK_COMMENT_RE.sub("", text)
+    text = LINE_COMMENT_RE.sub("", text)
+    return TEST_TITLE_RE.sub("test(", text)
+
+
 def r6_action_tests(root, files, cfg):
-    """Every action name appears in at least one test file."""
+    """Every action name is used by test code (a comment or a test title that merely mentions it does not count)."""
     tests = "\n".join(
-        read(f) for f in files
+        test_code_without_noise(read(f)) for f in files
         if f.suffix in {".js", ".mjs", ".ts"} and (
             {"test", "tests", "__tests__"} & set(f.relative_to(root).parts) or ".test." in f.name or ".spec." in f.name)
     )
@@ -307,7 +321,41 @@ def r6_action_tests(root, files, cfg):
     for f in cds_files(files):
         for d in cds_declarations(read(f)):
             if d["kind"] == "action" and not re.search(rf"\b{re.escape(d['name'])}\b", tests):
-                out.append(Violation("R6", rel(root, f), d["line"], f"action '{d['name']}' has no test"))
+                out.append(Violation("R6", rel(root, f), d["line"], f"action '{d['name']}' is not called by any test"))
+    return out
+
+
+# --------------------------------------------------------------------------- R7
+PSEUDO_ROLES = {"authenticated-user", "any", "system-user", "internal-user", "identified-user"}
+ROLE_ANN_RE = re.compile(r"(?:\bto|@requires)\s*:\s*(\[[^\]]*\]|'[^']*'|\"[^\"]*\")")
+
+
+def declared_scopes(root):
+    """Role names declared in xs-security.json (`$XSAPPNAME.approver` -> `approver`), or None if no such file."""
+    xs = root / "xs-security.json"
+    if not xs.exists():
+        return None
+    try:
+        data = json.loads(read(xs))
+    except json.JSONDecodeError:
+        return set()
+    return {str(s.get("name", "")).rsplit(".", 1)[-1] for s in data.get("scopes", [])}
+
+
+def r7_roles_declared(root, files, cfg):
+    """Roles used in @requires/@restrict must exist as scopes in xs-security.json (a typo silently locks users out)."""
+    scopes = declared_scopes(root)
+    if scopes is None:
+        return []
+    out = []
+    for f in cds_files(files):
+        text = BLOCK_COMMENT_RE.sub(lambda m: "\n" * m.group().count("\n"), read(f))
+        text = re.sub(r"//[^\n]*", "", text)
+        for n, line in enumerate(text.splitlines(), 1):
+            for group in ROLE_ANN_RE.findall(line):
+                for role in re.findall(r"['\"]([^'\"]+)['\"]", group) or [group.strip("'\"")]:
+                    if role not in PSEUDO_ROLES and role not in scopes:
+                        out.append(Violation("R7", rel(root, f), n, f"role '{role}' is not a scope in xs-security.json"))
     return out
 
 
@@ -317,7 +365,8 @@ RULES = {
     "R3": ("no hard-coded URLs, credentials or secrets", r3_no_hardcoded_secrets),
     "R4": ("external systems via destination names, not raw hosts", r4_destinations_only),
     "R5": ("every entity and action has an authorization annotation", r5_authorization),
-    "R6": ("every action has at least one test", r6_action_tests),
+    "R6": ("every action is called by at least one test", r6_action_tests),
+    "R7": ("roles used in annotations are declared in xs-security.json", r7_roles_declared),
 }
 
 

@@ -14,7 +14,7 @@
 
 **OData** A REST-style protocol for querying and changing data: `GET /invoices/Invoices?$filter=status eq 'OPEN'`. CAP exposes services as OData V4; many SAP core APIs use OData V2.
 
-**Released APIs** Interfaces SAP declares stable for customers (for example `API_BUSINESS_PARTNER` on api.sap.com). Using only these is a core Clean Core rule. `config/released_apis.yaml` is a small teaching list, not the official one.
+**Released APIs** Interfaces SAP declares stable for customers (for example `API_BUSINESS_PARTNER` on api.sap.com). Using only these is a core Clean Core rule. `config/released_apis.yaml` is a small reference list, not the official one.
 
 **Semantic layer** A modeled layer between raw tables and reports that defines *dimensions* (what you slice by: supplier, month) and *measures* (what you add up: spend, invoice count) once, so every report uses the same definitions. SAP Datasphere and SAP Analytics Cloud work with this idea; `analytics/` demonstrates it with SQL views.
 

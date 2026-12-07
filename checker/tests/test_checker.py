@@ -1,4 +1,4 @@
-"""Tests for the six teaching rules. Each test builds a tiny project in a temp folder."""
+"""Tests for the seven rules. Each test builds a tiny project in a temp folder."""
 from cleancore_check.cli import DEFAULT_CONFIG
 from cleancore_check.rules import load_config, run_checks
 
@@ -17,7 +17,7 @@ GOOD = {
         "}\n"
     ),
     "srv/s.js": "module.exports = function () {};\n",
-    "test/s.test.js": "test('go works', () => { /* action go */ });\n",
+    "test/s.test.js": "test('go works', async () => { await POST(`/s/A('1')/S.go`, {}); });\n",
 }
 
 
@@ -88,3 +88,30 @@ def test_r5_service_level_annotation_covers_everything(tmp_path):
 
 def test_r6_action_without_test(tmp_path):
     assert "R6" in rules_hit(tmp_path, **{"test/s.test.js": "test('nothing', () => {});\n"})
+
+
+def test_r6_comment_or_title_does_not_count_as_a_test(tmp_path):
+    assert "R6" in rules_hit(tmp_path, **{"test/s.test.js": "// go\n/* go */\ntest('go is great', () => {});\n"})
+    assert "R6" not in rules_hit(tmp_path, **{"test/s.test.js": "test('x', async () => { await POST(`/A('1')/S.go`); });\n"})
+
+
+def test_r2_core_table_in_rap_cds_view(tmp_path):
+    assert "R2" in rules_hit(tmp_path, **{"rap/z.ddls.asddls": "define view entity Z as select from lfa1 { key lifnr }\n"})
+    assert "R2" not in rules_hit(tmp_path, **{"rap/z.ddls.asddls": "// select from lfa1\ndefine view entity Z as select from zinvoice { key id }\n"})
+
+
+XS = '{"scopes": [{"name": "$XSAPPNAME.approver"}]}'
+
+
+def test_r7_role_must_be_declared(tmp_path):
+    assert "R7" not in rules_hit(tmp_path, **{"xs-security.json": XS})
+    bad = GOOD["srv/s.cds"].replace("'approver'", "'aprover'")
+    assert "R7" in rules_hit(tmp_path, **{"xs-security.json": XS, "srv/s.cds": bad})
+    assert "R7" not in rules_hit(tmp_path, **{"srv/s.cds": bad})      # no xs-security.json: rule does not apply
+
+
+def test_r7_pseudo_roles_and_lists(tmp_path):
+    svc = GOOD["srv/s.cds"].replace("to: 'authenticated-user'", "to: ['approver', 'any']")
+    assert "R7" not in rules_hit(tmp_path, **{"xs-security.json": XS, "srv/s.cds": svc})
+    svc = GOOD["srv/s.cds"].replace("to: 'authenticated-user'", "to: ['approver', 'ghost']")
+    assert "R7" in rules_hit(tmp_path, **{"xs-security.json": XS, "srv/s.cds": svc})

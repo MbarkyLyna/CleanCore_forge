@@ -1,5 +1,5 @@
-# HAND-WRITTEN approximation of what `cds add hana,xsuaa,mta` generates (it could not be
-# generated while authoring: no network). Run `make mta` to replace it with the real output.
+# HAND-WRITTEN approximation of what `cds add hana,xsuaa,mta` generates. NEVER DEPLOYED, never validated
+# with `mbt build`. Run `make mta` to regenerate the real one and diff it against this file.
 # A Multi-Target Application (MTA) descriptor bundles modules + service instances for BTP.
 _schema-version: '3.1'
 ID: cleancore-invoice-approval
@@ -8,6 +8,13 @@ description: Supplier invoice approval extension (SAP CAP)
 parameters:
   enable-parallel-deployments: true
 
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm install
+        - npx cds build --production
+
 modules:
   - name: cleancore-invoice-approval-srv        # the CAP Node.js service
     type: nodejs
@@ -15,7 +22,7 @@ modules:
     parameters:
       buildpack: nodejs_buildpack
       readiness-health-check-type: http
-      readiness-health-check-http-endpoint: /health
+      readiness-health-check-http-endpoint: /health   # served by srv/server.js
     build-parameters:
       builder: npm
     provides:
@@ -35,7 +42,7 @@ modules:
       - name: cleancore-invoice-approval-db
 
 resources:
-  - name: cleancore-invoice-approval-auth        # roles: approver, senior_approver
+  - name: cleancore-invoice-approval-auth        # roles: approver, senior_approver, integration
     type: org.cloudfoundry.managed-service
     parameters:
       service: xsuaa

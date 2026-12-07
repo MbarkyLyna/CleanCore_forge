@@ -1,5 +1,4 @@
 # Eval results
 
-Not generated yet. Run `make eval` (after `make install`) to measure and write real results here.
-
-Mock-provider results only test the pipeline, not model quality.
+Not generated yet. `make eval` needs a real LLM provider (see README) and a container/VM to run the generated code in.
+There is no mock mode on purpose: numbers from a template filler would say nothing about a model.

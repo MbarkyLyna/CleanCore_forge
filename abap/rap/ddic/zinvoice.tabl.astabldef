@@ -1,0 +1,20 @@
+@EndUserText.label : 'Supplier invoice (approval extension)'
+@AbapCatalog.enhancement.category : #NOT_EXTENSIBLE
+@AbapCatalog.tableCategory : #TRANSPARENT
+@AbapCatalog.deliveryClass : #A
+@AbapCatalog.dataMaintenance : #RESTRICTED
+define table zinvoice {
+
+  key client       : abap.clnt not null;
+  key invoice_id   : abap.char(20) not null;
+  supplier_id      : abap.char(10);
+  description      : abap.char(200);
+  @Semantics.amount.currencyCode : 'zinvoice.currency'
+  amount           : abap.curr(15,2);
+  currency         : abap.cuky;
+  status           : abap.char(10);
+  decision_reason  : abap.char(500);
+  last_changed_by  : syuname;
+  last_changed_at  : timestampl;
+
+}

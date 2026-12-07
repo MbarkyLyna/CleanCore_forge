@@ -1,24 +1,30 @@
-# Five natural-language requirements. `abap: true` also asks for an ABAP class with ABAP Unit tests.
+# Five requirements. `contract` is what the INDEPENDENT acceptance test checks (see agent/cleancore_agent/contract.py);
+# the model is told the contract, but the acceptance test is rendered by the pipeline, not written by the model.
 - id: invoice-approval
   abap: true
   text: >
     Supplier invoice approval: approvers approve or reject open invoices,
     amounts above 10000 need a senior approver.
+  contract: { entity: Invoices, approve: approveInvoice, reject: rejectInvoice, threshold: 10000 }
 - id: purchase-request
   abap: true
   text: >
     Purchase request (requisition) approval for budget owners,
     requests above 5000 need a senior approver.
+  contract: { entity: PurchaseRequests, approve: approveRequest, reject: rejectRequest, threshold: 5000 }
 - id: expense-claim
   abap: true
   text: >
     Employee expense claim approval by managers, claims above 2000 need a senior approver.
+  contract: { entity: ExpenseClaims, approve: approveClaim, reject: rejectClaim, threshold: 2000 }
 - id: contract-release
   abap: true
   text: >
     Contract release: legal reviewers release or block a contract,
     contracts above 50000 need a senior approver.
+  contract: { entity: Contracts, approve: releaseContract, reject: blockContract, threshold: 50000 }
 - id: travel-request
   abap: true
   text: >
     Business travel request approval before booking, trips above 3000 need a senior approver.
+  contract: { entity: TravelRequests, approve: approveTrip, reject: rejectTrip, threshold: 3000 }

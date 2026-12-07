@@ -1,7 +1,7 @@
 [project]
 name = "cleancore-forge"
 version = "0.1.0"
-description = "Learning project: LLM agent for SAP CAP/ABAP code, Clean Core checker, local analytics layer"
+description = "LLM-assisted SAP CAP/ABAP extension generator with quality gates, Clean Core checker, invoice approval service and spend analytics"
 authors = [{ name = "Lyna Mbarky", email = "lyna.mbarky.ai@gmail.com" }]
 license = { text = "MIT" }
 requires-python = ">=3.10"
@@ -17,4 +17,4 @@ package-dir = { cleancore_check = "checker/cleancore_check", cleancore_agent = "
 
 [tool.pytest.ini_options]
 testpaths = ["checker/tests", "agent/tests", "analytics/tests"]
-pythonpath = ["checker", "agent", "."]
+pythonpath = ["checker", "agent", "agent/tests", "analytics", "."]
